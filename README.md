@@ -5,7 +5,7 @@ This is a small bot which forwards all chats from people trying to join your gro
 
 There will be three buttons below all the messages belonging to an applying user: ✅, ❌ and 🛑. ✅ approves the join request, ❌ declines, and 🛑 bans the users (forever), so they can't reapply to join the group.
 
-Every message is supported, a wanting-to-join user message will reply to the last one in chat, so you can mute the second chat and won't miss a follow-up to your conversation.
+Only text messages are supported, a wanting-to-join user message will reply to the last one in chat, so you can mute the second chat and won't miss a follow-up to your conversation.
 
 You can send a reply with a !, the bot ignores these messages.
 
@@ -73,6 +73,43 @@ set +a
 # Ejecutar el Bot
 exec "$PYTHON" "$BOT"
 ```
+
+### Configuración
+
+La configuración se encuentra en [config.yaml](config.yaml) y debe ser editado o reemplazado (`$ENV_FILE`).
+
+Se requieren tres id de chat (pueden repetirse):
+*Nota*: Para obtener los ids, teniendo esta aplicación cerrada, se puede mencionar al bot en un mensaje y revisar [https://api.telegram.org/bot<TOKEN>/getUpdates](https://api.telegram.org/bot<TOKEN>/getUpdates).
+- `dev_chat_id `: chat privado al que se envían mensajes de registro.
+- `main_group_id`: grupo principal en el que se reciben las solicitudes de unión. El bot debe tener permiso para administrarlas. No necesita permiso de lectura en el grupo. Igualmente lee mensajes en los que se lo mencione.
+- `approve_group_id`: grupo de aprobación, al que se envían los mensajes de los usuarios que solicitan unirse.
+
+Se pueden usar temas en los grupos:
+- `requests_appr_tid`: tema al que llega el aviso de solicitud.
+- `responses_appr_tid`: tema al que llegan las respuestas de los usuarios. El bot les escribe por chat privado un mensaje de bienvenida, por ejemplo solicitando una presentación como respuesta. Además les reenvía cualquier mensaje proveniente del grupo de aprobación cuando se responde a los mensajes referidos a su solicitud.
+- `relay_main_tid`: tema de relay de aprobaciones en el grupo principal. Si se configura un mensaje de relay (ver `relay_msg` más abajo), entonces se reenvía al grupo principal el mensaje del usuario al que se le aceptó la solicitud (por ejemplo, al de su presentación).
+
+En el servidor se almacenan dos ficheros que pueden ser renombrados:
+- `state_path`: ubicación donde guardar el estado del bot (pickle de Python) entre reinicios. Conserva las solicitudes y sus estampas de tiempo.
+- `log_path`: ubicación de los mensajes de registro.
+
+Las solicitudes tienen tiempo de expiración. Se rechazan automáticamente pasado un tiempo sin interactuar con el usuario:
+- `expiration_minutes`: minutos desde la última interacción entre el bot y el usuario para rechazar automáticamente la solicitud.
+
+Los mensajes del bot se pueden configurar según a cuál chat o grupo corresponden:
+- Mensajes que se envían al chat privado del usuario:
+ - `welcome_msg`: mensaje que envía el bot a cada usuario que solicita unirse al grupo principal.
+ - `expired_msg`: mensaje informando al usuario si su solicitud expiró automáticamente.
+ - `disconnected_reply_msg`: mensaje que el bot envía al usuario si éste le escribe no teniendo una solicitud abierta en el grupo principal.
+ - `attachment_reply_msg`: mensaje con el que el bot responde si le envían adjuntos en un mensaje (solo acepta mensajes de texto).
+ - `ack_reply_msg`: mensaje opcional que el bot le puede enviar al usuario en respuesta a sus mensajes, para notificarle la recepción.
+- Mensajes que se envían al grupo de aprobación:
+ - `approve_bttn_msg`: mensaje para el botón de aprobación.
+ - `decline_bttn_msg`: mensaje para el botón de rechazo.
+ - `ban_bttn_msg`: mensaje para el botón de baneo.
+ - `received_msg`: mensaje para agregar al final de cada mensaje de los usuarios. Sufijo de `'{mention}, '`. Se incluye también en el relay.
+ - Mensajes que se envían al grupo principal:
+ -  `relay_msg`: mensaje para agregar al final del mensaje del usuario, una línea debajo del mensaje de recibido, en el grupo principal, cuando se acepta una solicitud. Un valor falso (incluyendo cadena vacía) desactiva el relay.
 
 ### Otros cambios
 

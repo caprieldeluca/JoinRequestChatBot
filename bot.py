@@ -670,6 +670,7 @@ async def button_callback(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     chat_id=main_group_id,
                     user_id=user_id
                 )
+                # TODO: Implement unban command.
                 context.bot_data["banned_users"].add(user_id)
             except BadRequest as e:
                 if e.message == "Participant_id_invalid":
