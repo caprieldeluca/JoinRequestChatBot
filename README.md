@@ -79,15 +79,17 @@ exec "$PYTHON" "$BOT"
 La configuración se encuentra en [config.yaml](config.yaml) y debe ser editado o reemplazado (`$ENV_FILE`).
 
 Se requieren tres id de chat (pueden repetirse):
-*Nota*: Para obtener los ids, teniendo esta aplicación cerrada, se puede mencionar al bot en un mensaje y revisar [https://api.telegram.org/bot<TOKEN>/getUpdates](https://api.telegram.org/bot<TOKEN>/getUpdates).
-- `dev_chat_id `: chat privado al que se envían mensajes de registro.
-- `main_group_id`: grupo principal en el que se reciben las solicitudes de unión. El bot debe tener permiso para administrarlas. No necesita permiso de lectura en el grupo. Igualmente lee mensajes en los que se lo mencione.
-- `approve_group_id`: grupo de aprobación, al que se envían los mensajes de los usuarios que solicitan unirse.
 
-Se pueden usar temas en los grupos:
-- `requests_appr_tid`: tema al que llega el aviso de solicitud.
-- `responses_appr_tid`: tema al que llegan las respuestas de los usuarios. El bot les escribe por chat privado un mensaje de bienvenida, por ejemplo solicitando una presentación como respuesta. Además les reenvía cualquier mensaje proveniente del grupo de aprobación cuando se responde a los mensajes referidos a su solicitud.
-- `relay_main_tid`: tema de relay de aprobaciones en el grupo principal. Si se configura un mensaje de relay (ver `relay_msg` más abajo), entonces se reenvía al grupo principal el mensaje del usuario al que se le aceptó la solicitud (por ejemplo, al de su presentación).
+*Nota*: Para obtener los ids, teniendo esta aplicación cerrada, se puede mencionar al bot en un mensaje y revisar [https://api.telegram.org/bot<TOKEN>/getUpdates](https://api.telegram.org/bot<TOKEN>/getUpdates).
+
+- `dev_chat_id `: chat privado al que se envían mensajes de registro.
+- `main_group_id`: grupo principal en el que se reciben las solicitudes de unión. El bot debe tener permiso para administrarlas. No necesita permiso de lectura en el grupo.
+- `approve_group_id`: grupo de aprobación, al que se envían los mensajes de los usuarios que solicitan unirse. El bot les escribe por chat privado un mensaje de bienvenida, por ejemplo solicitando una presentación como respuesta. En este grupo, las respuestas a mensajes de usuarios (exceptuando las que empiezan con `'!'`), se reenvían a su chat privado.
+
+Se pueden configurar temas (*topics*) en los grupos:
+- `requests_appr_tid`: tema (del grupo de aprobación) al que llega el aviso de solicitud (casi spam).
+- `responses_appr_tid`: tema al que llegan las respuestas de los usuarios.
+- `relay_main_tid`: tema de relay de aprobaciones en el grupo principal. Si se configura un mensaje de relay (ver `relay_msg` más abajo), entonces se reenvía al grupo principal el mensaje del usuario al que se le presionó el botón de aceptación (por ejemplo, al de su presentación).
 
 En el servidor se almacenan dos ficheros que pueden ser renombrados:
 - `state_path`: ubicación donde guardar el estado del bot (pickle de Python) entre reinicios. Conserva las solicitudes y sus estampas de tiempo.
